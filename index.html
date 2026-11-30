@@ -44,6 +44,20 @@
     100% { opacity: 0; transform: translate(22px, -26px) scale(1); }
   }
 
+  /* 悲しみの涙：右目の下から真下へ落ちる。大きさは一定。同時に表示するのは1粒だけ */
+  .tear {
+    opacity: 0;
+    transform-origin: 0 0;
+    animation: tear 3s ease-in infinite;
+  }
+  @keyframes tear {
+    0%   { opacity: 0; transform: translate(0, 0); }
+    8%   { opacity: 0.9; }
+    70%  { opacity: 0.9; }
+    80%  { opacity: 0; transform: translate(0, 10px); }
+    100% { opacity: 0; transform: translate(0, 10px); }
+  }
+
   /* 収納式バー */
   #bar {
     position: fixed; left: 0; right: 0; bottom: 0;
@@ -79,11 +93,14 @@
 </div>
 
 <script>
+(() => {
   // バーの位置: "bottom" または "top"
   const BAR_POSITION = "bottom";
 
   const S = 'fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"';
   const F = 'fill="currentColor" stroke="none"';
+  // 涙の形：先端が上、(0,0) が先端
+  const TEAR = `<path class="tear" d="M0 0 Q-4.5 6.5 -2.6 9.2 Q0 11.6 2.6 9.2 Q4.5 6.5 0 0Z" ${F}/>`;
   const FACES = {
     normal: { label: "通常", svg:
       `<svg viewBox="0 0 100 100" ${S}>
@@ -101,8 +118,9 @@
         <ellipse cx="50" cy="72" rx="6" ry="8"/></svg>` },
     sad: { label: "悲しみ", svg:
       `<svg viewBox="0 0 100 100" ${S}>
-        <path d="M22 34 L40 40"/><path d="M78 34 L60 40"/>
+        <path d="M22 40 L40 34"/><path d="M78 40 L60 34"/>
         <ellipse cx="32" cy="48" rx="6" ry="7" ${F}/><ellipse cx="68" cy="48" rx="6" ry="7" ${F}/>
+        <g transform="translate(73 56)">${TEAR}</g>
         <path d="M38 74 Q50 66 62 74"/></svg>` },
     sleepy: { label: "眠い", svg:
       `<svg viewBox="0 0 100 100" ${S}>
@@ -142,6 +160,8 @@
 
   setFace("normal");
   updateHandle();
+})();
 </script>
 </body>
 </html>
+
