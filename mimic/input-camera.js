@@ -1,9 +1,9 @@
 // 入力：カメラ → 人の表情を推測
 // 送る状態：smile / surprise / neutral / noface
 
+// MediaPipe は外部から読み込まず、mediapipe フォルダに置いたものを使う（改ざん対策）
 // 1.0.0 以降は利用状況のデータを Google に送るため、送らない 0.10.35 に固定している
-const LIB = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35";
-const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+const LIB = new URL("./mediapipe", import.meta.url).href;
 
 // 調整するのはここ（0〜1）。反応しにくければ下げ、勝手に反応するなら上げる
 const THRESHOLD = { smile: 0.5, surprise: 0.3 };
@@ -91,10 +91,10 @@ async function openCamera() {
 
 async function loadModel() {
   try {
-    const { FilesetResolver, FaceLandmarker } = await import(`${LIB}/vision_bundle.mjs`);
-    const files = await FilesetResolver.forVisionTasks(`${LIB}/wasm`);
+    const { FilesetResolver, FaceLandmarker } = await import(`${LIB}/vision_bundle.js`);
+    const files = await FilesetResolver.forVisionTasks(LIB);
     const create = (delegate) => FaceLandmarker.createFromOptions(files, {
-      baseOptions: { modelAssetPath: MODEL, delegate },
+      baseOptions: { modelAssetPath: `${LIB}/face_landmarker.task`, delegate },
       runningMode: "VIDEO",
       numFaces: 1,
       outputFaceBlendshapes: true,

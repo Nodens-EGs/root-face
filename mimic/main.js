@@ -16,7 +16,7 @@ let timer = 0;
 
 // 入力ファイルはこれを呼ぶだけでよい。何度呼んでも、変化したとき1回だけでもよい
 function emit(state) {
-  if (!(state in RULES)) {
+  if (!Object.hasOwn(RULES, state)) {
     console.warn(`rules.js にない状態です: ${state}`);
     return;
   }
